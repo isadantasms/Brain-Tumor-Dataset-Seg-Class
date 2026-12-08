@@ -1,35 +1,16 @@
-# Byte-compiled / optimized / DLL files
+# ==========================================
+# Byte-compiled / Caches Python & Jupyter
+# ==========================================
 __pycache__/
 *.py[cod]
 *$py.class
-
-# C libraries
 *.so
-
-# Distribution / packaging
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-share/python-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-
-# Jupyter Notebook checkpoints & autosaves
-.ipynb_checkpoints
+.ipynb_checkpoints/
 */.ipynb_checkpoints/*
 
-# Model checkpoints e pesos pesados
+# ==========================================
+# Pesos e Checkpoints de Modelos Pesados
+# ==========================================
 *.pth
 *.pt
 *.bin
@@ -37,24 +18,43 @@ share/python-wheels/
 *.onnx
 *.ckpt
 *.h5
+checkpoints/
+*/checkpoints/
 
-# Datasets locais e compactados
-data/
+# ==========================================
+# Datasets, Recortes (ROIs) e Máscaras Brutas
+# ==========================================
 DATASET/
 dataset/
-dataset_classification/
-*.zip
-*.tar.gz
-*.tar
+dataset_*/
+00_Dataset_e_Splits/DATASET/
+recortes_roi/
+*/recortes_roi/
+predicoes_teste_segformer/
+*/predicoes_teste_segformer/
+mascaras_previstas*/
+_arquivados_duplicatas_antigas/
 
-# Ambientes virtuais
+# ==========================================
+# Arquivos Compactados Pesados
+# ==========================================
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+
+# ==========================================
+# Ambientes Virtuais e Configurações Locais
+# ==========================================
 venv/
 .venv/
 env/
 ENV/
-
-# Logs e arquivos do sistema
+.env
 *.log
 .DS_Store
+Thumbs.db
 .vscode/
 .idea/
