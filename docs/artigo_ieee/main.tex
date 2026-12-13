@@ -1,0 +1,219 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+
+% Ajuste fino de espaçamento IEEE para fechamento cravado em até 4 páginas
+\setlength{\textfloatsep}{6pt plus 1pt minus 2pt}
+\setlength{\floatsep}{5pt plus 1pt minus 2pt}
+\setlength{\intextsep}{5pt plus 1pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{2pt}
+
+\title{Classificação Leve Guiada por Segmentação Semântica de Tumores Cerebrais em Ressonância Magnética}
+
+\author{\IEEEauthorblockN{Isabela Dantas de Moraes}
+\IEEEauthorblockA{\textit{Faculdade de Computação (FACOM) --- Laboratório de Inteligência Artificial e Pesquisa Aplicada (LIPAI)} \\
+\textit{Universidade Federal de Uberlândia (UFU)}, Uberlândia, MG, Brasil \\
+isabeladantasms@ufu.br}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+A distinção entre gliomas, meningiomas e tumores hipofisários em ressonância magnética (RM) cerebral é decisiva para o planejamento terapêutico. Embora redes profundas treinadas na imagem completa alcancem alta acurácia, suas predições podem apoiar-se em regiões extralesionais, permanecendo incerto se o isolamento prévio da lesão melhora classificadores leves sob protocolo controlado. Avaliamos o efeito do recorte guiado por segmentação semântica no \textit{Brain Tumor Dataset} ($2.192$ cortes T1 pós-contraste com máscaras pareadas, divisão estratificada fixa $70/15/15$ e três sementes), utilizando \textit{SegFormer-B0} ($3{,}71$~M de parâmetros) na segmentação binária e \textit{ConvNeXt-Atto} ($3{,}38$~M) na classificação sob \textit{transfer learning} equivalente. No teste ($N = 329$), o segmentador atingiu Dice de $0{,}8165 \pm 0{,}0066$. Entretanto, a classificação por recorte previsto ($+15\%$ de margem) obteve F1-macro de $0{,}8145 \pm 0{,}0342$ frente a $0{,}9453 \pm 0{,}0096$ da imagem completa ($\Delta\text{F1} = -0{,}1308 \pm 0{,}0330$; IC~$95\%$ via \textit{bootstrap} inteiramente negativo nas três sementes; McNemar $p \le 10^{-6}$). O controle com máscaras reais resultou em F1-macro de $0{,}8349 \pm 0{,}0141$, enquanto a ponderação espacial suave (\textit{Soft-ROI}), que preserva o entorno craniano atenuado, elevou a F1-macro a $0{,}9291 \pm 0{,}0041$. Conclui-se que recortes fechados não superam a imagem completa neste domínio, não rejeitando a hipótese nula e evidenciando o papel diagnóstico do contexto anatômico global em RM cerebral.
+\end{abstract}
+
+\begin{IEEEkeywords}
+tumores cerebrais, ressonância magnética, classificação guiada por segmentação, ConvNeXt-Atto, SegFormer.
+\end{IEEEkeywords}
+
+\section{Introdução}
+
+Tumores encefálicos exigem condutas clínicas distintas conforme sua origem histológica: gliomas infiltram o parênquima glial com comportamento potencialmente agressivo, meningiomas desenvolvem-se nas meninges de forma extra-axial, e adenomas hipofisários ocupam a sela túrcica com manifestações neuroendócrinas próprias~\cite{cheng2015enhanced}. Em cortes de ressonância magnética (RM) ponderados em T1 pós-contraste, a semelhança de intensidade intratumoral torna falsos negativos em gliomas e trocas diagnósticas na base do crânio clinicamente críticos.
+
+Arquiteturas leves (\textit{lightweight}), como MobileNet~\cite{sandler2018mobilenetv2,howard2019searching}, EfficientNet~\cite{tan2019efficientnet} e ConvNeXt~\cite{liu2022convnet}, permitem inferência rápida com baixo custo computacional. Todavia, modelos treinados sobre a fatia inteira podem apoiar-se em fundo escuro ou bordas de aquisição. O acoplamento de segmentadores semânticos --- como U-Net~\cite{ronneberger2015unet} ou SegFormer~\cite{xie2021segformer} --- restringe a entrada do classificador à região de interesse (ROI), mas introduz um dilema entre remover artefatos irrelevantes e suprimir referências anatômicas vizinhas.
+
+Trabalhos anteriores derivados da coorte de Cheng et al.~\cite{cheng2015enhanced} reportaram acurácias de $91\%$ a $96\%$ empregando dilatação manual da ROI~\cite{cheng2015enhanced} ou redes convolucionais em imagem completa~\cite{swati2019brain,diaz2021deep}. Contudo, estudos prévios frequentemente utilizam partições distintas entre tarefas, máscaras anotadas manualmente na inferência ou avaliações pontuais sem quantificar a incerteza estatística nem decompor quanto do erro decorre de falhas na máscara prevista versus perda de contexto craniano.
+
+Este artigo investiga se recortes guiados por segmentação semântica automática aprimoram a classificação multiclasse de tumores cerebrais em RM frente à imagem completa, avaliando se a abordagem guiada alcança F1-macro superior no mesmo conjunto de teste. As contribuições são: (i) comparação controlada sob divisão única, hiperparâmetros idênticos e pareamento de um segmentador por semente aleatória; (ii) isolamento causal do erro mediante controle com máscaras reais e experimento complementar de atenção suave (\textit{Soft-ROI}); e (iii) auditoria por imagem ligando o coeficiente Dice às mudanças de decisão clínica, com código e dados abertos\footnote{Repositório aberto: \url{https://github.com/isadantasms/Brain-Tumor-Dataset-Seg-Class}}.
+
+\section{Metodologia}
+
+A Fig.~\ref{fig:fluxo} apresenta o protocolo experimental dividido em três etapas e avaliação estatística pareada.
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.94\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.45cm and 0.65cm,
+    box/.style={rectangle, rounded corners=3pt, draw=black!75, thick, align=center, font=\footnotesize, minimum height=0.95cm, inner sep=3.5pt},
+    data/.style={box, fill=gray!12},
+    p1/.style={box, fill=blue!10, draw=blue!65!black},
+    p2/.style={box, fill=teal!12, draw=teal!70!black},
+    p3/.style={box, fill=orange!14, draw=orange!80!black},
+    ev/.style={box, fill=purple!10, draw=purple!70!black},
+    arr/.style={-{Stealth[length=2.2mm,width=1.6mm]}, thick, draw=black!75}
+]
+    \node[data] (ds) {\textbf{Brain Tumor RM}\\2.192 pares imagem/máscara\\Split fixo \texttt{splits.csv} (70/15/15)};
+    \node[p1, above right=0.14cm and 0.85cm of ds] (e1) {\textbf{Etapa 1 (Linha de Base)}\\Imagem completa ($224\times224$)\\ConvNeXt-Atto (3,38~M)};
+    \node[p2, below right=0.14cm and 0.85cm of ds] (e2) {\textbf{Etapa 2 (Segmentação)}\\Entrada $256\times256$ (BCE + Dice)\\SegFormer-B0 (3,71~M, por \textit{seed})};
+    \node[p3, right=0.7cm of e2] (roi) {\textbf{Extração de ROI}\\BBox prevista $+15\%$ margem\\Janela isotrópica ($224\times224$)};
+    \node[p3, right=0.7cm of roi] (e3) {\textbf{Etapa 3 (Classif.\ Guiada)}\\Treino/Teste em ROIs previstos\\ConvNeXt-Atto + Controle GT};
+    \node[ev, right=0.8cm of e1, yshift=-0.75cm, minimum width=3.8cm, minimum height=1.95cm] (comp) {\textbf{Comparação Pareada ($N=329$)}\\3 sementes ($42, 123, 2024$)\\$\Delta$F1-macro + IC 95\% (\textit{Bootstrap})\\McNemar ($\alpha=0{,}05$) e Dice};
+
+    \draw[arr] (ds.east) -- ++(0.32,0) |- (e1.west);
+    \draw[arr] (ds.east) -- ++(0.32,0) |- (e2.west);
+    \draw[arr] (e2) -- (roi);
+    \draw[arr] (roi) -- (e3);
+    \draw[arr] (e1.east) -| (comp.north);
+    \draw[arr] (e3.north) |- ([yshift=-0.32cm]comp.west);
+\end{tikzpicture}%
+}
+\caption{Fluxo experimental comparando a linha de base em imagem completa (Etapa~1) e a abordagem guiada por segmentação pareada por semente (Etapas~2 e~3) sobre o mesmo conjunto de teste ($N=329$).}
+\label{fig:fluxo}
+\end{figure*}
+
+\subsection{Dataset e Particionamento contra Vazamento}
+Utilizou-se o subconjunto pareado do \textit{Brain Tumor Dataset: Segmentation \& Classification}~\cite{cheng2015enhanced}, composto por $2.192$ cortes T1 pós-contraste com máscaras binárias correspondentes em três classes: \textit{Glioma} ($554$; $25{,}27\%$), \textit{Meningioma} ($708$; $32{,}30\%$, classe de interesse) e \textit{Pituitary tumor} ($930$; $42{,}43\%$). Gerou-se uma divisão estratificada única $70/15/15$ (\texttt{random\_state=42}) salva em \texttt{splits.csv}: treino com $1.534$ imagens ($388/495/651$), validação com $329$ ($83/106/140$) e teste com $329$ ($83/107/139$). Hiperparâmetros e épocas foram selecionados apenas na validação, mantendo o teste intocado até a avaliação final.
+
+\subsection{Etapa 1: Classificação em Imagem Completa}
+Selecionou-se a rede \textit{ConvNeXt-Atto}~\cite{liu2022convnet} ($3{,}38$~M de parâmetros, respeitando o limite $\le 12$~M, com kernels $7\times7$ e \textit{LayerNorm}), pré-treinada no ImageNet (\texttt{timm 1.0.31}, \texttt{drop\_path\_rate=0.2}). As entradas foram redimensionadas para $224\times224$ em RGB com normalização ImageNet e aumento geométrico restrito ao treino (flip horizontal $p=0{,}5$ e rotação $\pm10^\circ$). Para mitigar o desbalanceamento sem vazamento, pesos $w_c = N/(K\cdot n_c)$ calculados exclusivamente no treino ($1{,}3179$, $1{,}0330$ e $0{,}7855$) ponderaram a perda de entropia cruzada (\texttt{label\_smoothing=0.1}). Empregou-se AdamW (\texttt{weight\_decay=1e-2}) com taxas diferenciadas ($10^{-4}$ no \textit{backbone} e $10^{-3}$ na cabeça linear) para preservar filtros pré-treinados, escalonamento cosseno por até $50$ épocas (\texttt{batch\_size=32}) e \textit{early stopping} na F1-macro de validação (paciência $10$).
+
+\subsection{Etapa 2: Segmentação Semântica Binária}
+O delineamento tumoral binário utilizou \textit{SegFormer-B0}~\cite{xie2021segformer} (\texttt{nvidia/mit-b0}, $3{,}71$~M de parâmetros), combinando atenção multiescala sem codificação posicional rígida e decodificador MLP leve. Imagens e máscaras foram ajustadas para $256\times256$ (bilinear e vizinho mais próximo, respectivamente), otimizando-se $0{,}5\cdot\text{BCE} + 0{,}5\cdot\text{Dice}$ com AdamW ($\text{lr}=10^{-4}$, até $50$ épocas, paciência $10$ no Dice de validação). Aplicou-se limiar $0{,}5$ e a regra formal de máscaras vazias por imagem.
+
+\subsection{Etapa 3: Recortes Guiados, Controle GT e Soft-ROI}
+Para evitar desalinhamento de domínio entre treino e teste e capturar a variabilidade da segmentação, cada semente $s \in \{42, 123, 2024\}$ extraiu recortes de treino, validação e teste a partir das máscaras previstas pelo \textit{SegFormer-B0} da mesma semente $s$. Após remoção de ruídos isolados ($<25$~px e $<2\%$ do maior componente), calculou-se a caixa delimitadora envolvendo todos os componentes ativos, expandida em $15\%$ por lado (limitada às bordas) em janela isotrópica centrada (mínimo $64$~px) redimensionada para $224\times224$ para preservar a proporção morfológica; máscaras vazias usaram a imagem completa como \textit{fallback}. O classificador seguiu protocolo idêntico ao da Etapa~1. Avaliaram-se ainda no teste: (i) \textit{controle GT}, alimentando o modelo com recortes da máscara real; e (ii) \textit{Soft-ROI} (complementar), mantendo $100\%$ do sinal na caixa prevista ($+15\%$) e atenuando o entorno craniano pelo fator $0{,}35$.
+
+\subsection{Infraestrutura e Testes Estatísticos}
+Os treinos ocorreram em GPU NVIDIA Tesla T4 (Python~3.13.16, PyTorch~2.14.1+cu130, \texttt{transformers 5.24.1}) nas sementes $42, 123$ e $2024$ (média $\pm$ DP), avaliando-se também o \textit{ensemble} por \textit{soft voting}~\cite{dietterich2000ensemble} ($10{,}13$~M). Estimaram-se o IC~$95\%$ para $\Delta\text{F1-macro}$ por \textit{bootstrap} pareado ($1.000$ reamostragens) e o teste exato de McNemar~\cite{mcnemar1947note} ($\alpha=0{,}05$).
+
+\section{Resultados e Discussão}
+
+\subsection{Etapas 1 e 2: Linha de Base e Segmentação}
+Na imagem inteira (Tabela~\ref{tab:p1}), a \textit{ConvNeXt-Atto} obteve F1-macro de $0{,}9453 \pm 0{,}0096$ e acurácia de $95{,}03 \pm 0{,}93\%$ ($1{,}44$~ms/imagem; treino médio de $15{,}76$~min). Por classe, a F1 foi de $0{,}9770 \pm 0{,}0092$ em \textit{Pituitary}, $0{,}9453 \pm 0{,}0068$ em \textit{Meningioma} e $0{,}9137 \pm 0{,}0136$ em \textit{Glioma}; o \textit{ensemble} atingiu F1-macro de $0{,}9495$. Na segmentação (Tabela~\ref{tab:p2}), o \textit{SegFormer-B0} alcançou Dice total de $0{,}8165 \pm 0{,}0066$ e IoU de $0{,}7225 \pm 0{,}0072$ ($1{,}56$~ms/imagem; treino de $11{,}98$~min). Não há imagens sem tumor (métricas de máscara real vazia N/A), ocorrendo apenas uma máscara prevista vazia no teste (semente $2024$, tratada por \textit{fallback}).
+
+\begin{table}[t]
+\centering
+\caption{Classificação com imagem inteira (Etapa~1) no teste ($N=329$), média $\pm$ DP em 3 sementes (\textit{Transfer Learning}).}
+\label{tab:p1}
+\setlength{\tabcolsep}{3.1pt}
+\footnotesize
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Modelo} & \textbf{Par.\ (M)} & \textbf{Acur.\ (\%)} & \textbf{Ac.\ Bal.\ (\%)} & \textbf{F1-macro} & \textbf{Rev.\ Men.\ (\%)} & \textbf{AUC Men.} \\
+\midrule
+ConvNeXt-Atto & 3,38 & $95{,}03 \pm 0{,}93$ & $94{,}76 \pm 0{,}97$ & $0{,}9453 \pm 0{,}0096$ & $94{,}08 \pm 0{,}54$ & $0{,}9658 \pm 0{,}0131$ \\
+Ensemble (3x) & 10,13 & \textbf{95,44} & \textbf{95,18} & \textbf{0,9495} & \textbf{94,39} & \textbf{0,9850} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Segmentação binária (Etapa~2) no teste ($N=329$), média $\pm$ DP em 3 sementes (\textit{SegFormer-B0}, $3{,}71$~M, limiar $0{,}5$).}
+\label{tab:p2}
+\setlength{\tabcolsep}{3.0pt}
+\footnotesize
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Métrica} & \textbf{Total} & \textbf{Sem Vazias} & \textbf{Glioma} & \textbf{Meningioma} & \textbf{Pituitary} & \textbf{FP Vazia} \\
+\midrule
+\textbf{Dice} & \textbf{0,8165$\pm$0,0066} & N/A & $0{,}8104\pm0{,}0159$ & $0{,}7584\pm0{,}0021$ & \textbf{0,8648$\pm$0,0083} & N/A \\
+\textbf{IoU}  & $0{,}7225\pm0{,}0072$ & N/A & $0{,}7140\pm0{,}0154$ & $0{,}6556\pm0{,}0007$ & $0{,}7791\pm0{,}0097$ & N/A \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{Comparação pareada entre Imagem Inteira (Etapa~1) e Classificação Guiada (Etapa~3) no mesmo conjunto de teste ($N=329$, média $\pm$ DP sobre 3 sementes, \textit{ConvNeXt-Atto} em \textit{transfer learning}). Melhor resultado em negrito.}
+\label{tab:comp}
+\setlength{\tabcolsep}{4.8pt}
+\footnotesize
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Entrada do Classificador} & \textbf{Acur.\ (\%)} & \textbf{Ac.\ Bal.\ (\%)} & \textbf{F1-macro} & \textbf{$\Delta$F1 vs.\ P1} & \textbf{Rev.\ Glioma (\%)} & \textbf{Rev.\ Mening.\ (\%)} & \textbf{Rev.\ Pituit.\ (\%)} & \textbf{McNemar $p$ (3 seeds)} \\
+\midrule
+Imagem inteira (Etapa 1) & \textbf{95,03 $\pm$ 0,93} & \textbf{94,76 $\pm$ 0,97} & \textbf{0,9453 $\pm$ 0,0096} & --- & \textbf{93,57 $\pm$ 1,84} & \textbf{94,08 $\pm$ 0,54} & \textbf{96,64 $\pm$ 1,10} & --- \\
+Recorte, máscara prevista (Etapa 3) & $82{,}77 \pm 3{,}00$ & $81{,}73 \pm 3{,}53$ & $0{,}8145 \pm 0{,}0342$ & $-0{,}1308 \pm 0{,}0330$ & $73{,}90 \pm 6{,}85$ & $84{,}74 \pm 3{,}89$ & $86{,}57 \pm 1{,}10$ & $\le 1{,}0 \times 10^{-6}$ \\
+Recorte, máscara real (Controle GT) & $84{,}60 \pm 1{,}27$ & $83{,}85 \pm 1{,}47$ & $0{,}8349 \pm 0{,}0141$ & $-0{,}1104 \pm 0{,}0205$ & $77{,}51 \pm 2{,}51$ & $87{,}23 \pm 2{,}35$ & $86{,}81 \pm 1{,}10$ & $\le 9{,}8 \times 10^{-5}$ \\
+\midrule
+Soft-ROI prevista (Complementar) & $93{,}51 \pm 0{,}35$ & $93{,}09 \pm 0{,}24$ & $0{,}9291 \pm 0{,}0041$ & $-0{,}0162 \pm 0{,}0127$ & $90{,}36 \pm 2{,}08$ & $93{,}46 \pm 1{,}62$ & $95{,}44 \pm 0{,}83$ & $0{,}049 \;/\; 1{,}00 \;/\; 0{,}30$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\columnwidth]{grade_4x4_exemplos_p1_p3.png}
+\caption{Grade $4\times4$ no teste (semente $42$): RM com caixa da ROI ($+15\%$), máscara real, sobreposição prevista (VP verde, FP vermelho, FN azul) e recorte. Linhas 1--2: acertos da Etapa~3 (incluindo correção \textit{erro$\rightarrow$acerto} em meningioma, Dice~$0{,}871$). Linhas 3--4: erros por perda de contexto anatômico com Dice alto ($0{,}942$ em glioma) e por falha de segmentação ($\text{Dice}=0{,}000$).}
+\label{fig:exemplos}
+\end{figure}
+
+\subsection{Comparação Etapa 1 $\times$ Etapa 3 e Análise Causal}
+Conforme a Tabela~\ref{tab:comp}, o recorte guiado previsto ($2{,}47$~ms/imagem somados) reduziu a F1-macro para $0{,}8145 \pm 0{,}0342$ ($\Delta\text{F1} = -0{,}1308 \pm 0{,}0330$). Os ICs~$95\%$ por \textit{bootstrap} permaneceram inteiramente negativos nas sementes $42$ ($[-0{,}1642; -0{,}0799]$), $123$ ($[-0{,}1454; -0{,}0655]$) e $2024$ ($[-0{,}2168; -0{,}1277]$), com McNemar $p \le 10^{-6}$, não rejeitando $H_0$. Por classe, \textit{Glioma} apresentou a maior queda ($\Delta\text{F1} = -0{,}2034$, F1 de $0{,}9137$ para $0{,}7103$; precisão de $89{,}29\%$ para $68{,}42\%$), seguido por \textit{Meningioma} ($\Delta\text{F1} = -0{,}1045$; F1 $0{,}8408$) e \textit{Pituitary} ($\Delta\text{F1} = -0{,}0845$; F1 $0{,}8925$).
+
+Nas $987$ avaliações pareadas ($329\times3$), registraram-se $16$ correções \textit{erro$\rightarrow$acerto} ($c = 6, 7, 3$, ex.: \texttt{Meningioma/enh\_51.png}, Fig.~\ref{fig:exemplos}) contra $137$ casos \textit{acerto$\rightarrow$erro} ($b = 43, 40, 54$). Notavelmente, os casos \textit{acerto$\rightarrow$erro} exibiram Dice médio alto ($0{,}7597$ em gliomas, $0{,}7760$ em meningiomas e $0{,}8426$ em hipofisários; mais de $53\%$ com $\text{Dice} \ge 0{,}80$). Como a ROI preserva apenas $4{,}9\%$ a $5{,}7\%$ da área da imagem, o controle com máscaras reais recuperou somente $+0{,}0204$ de F1-macro ($0{,}8349$), provando que ${\sim}15{,}6\%$ da queda decorrem de ruído da segmentação e ${\sim}84{,}4\%$ advêm da perda de topografia craniana --- sela túrcica nos adenomas hipofisários, implantação dural periférica nos meningiomas e infiltração lobar nos gliomas. A variante complementar \textit{Soft-ROI} corrobora esse mecanismo ao restaurar a F1-macro para $0{,}9291 \pm 0{,}0041$ ($p=1{,}00$ e $p=0{,}30$ em duas sementes). Por fim, parear um segmentador distinto por semente triplicou o desvio padrão da F1-macro no recorte ($0{,}0342$ vs.\ $0{,}0096$ na Etapa~1 e $0{,}0141$ no controle GT), evidenciando a propagação de variabilidade das bordas previstas sobre o classificador.
+
+\subsection{Limitações}
+Apontam-se como limitações: (i) ausência de identificador de paciente na versão pública de $2.192$ cortes, impossibilitando assegurar disjunção por indivíduo entre partições; (ii) inexistência de validação externa multicêntrica; (iii) margem de recorte avaliada em valor fixo ($15\%$); e (iv) sensibilidade da variância inter-sementes a falhas pontuais de segmentação ($\text{Dice} < 0{,}65$).
+
+\section{Conclusão}
+
+No \textit{Brain Tumor Dataset}, a classificação guiada por recortes de segmentação semântica não alcançou F1-macro superior à da imagem completa ($0{,}8145 \pm 0{,}0342$ vs.\ $0{,}9453 \pm 0{,}0096$; $\Delta\text{F1} = -0{,}1308$; McNemar $p \le 10^{-6}$), não rejeitando $H_0$. Os experimentos de controle com máscara real ($0{,}8349 \pm 0{,}0141$) e \textit{Soft-ROI} ($0{,}9291 \pm 0{,}0041$) demonstraram que a localização anatômica global no crânio é determinante para diferenciar tumores cerebrais em RM, sobressaindo o \textit{transfer learning} com preservação de contexto. Como trabalhos futuros, sugerem-se redes leves de dois ramos (\textit{imagem global + recorte local}) e validação externa com divisão por paciente na base BRISC~2025. Código e planilhas estão disponíveis em \url{https://github.com/isadantasms/Brain-Tumor-Dataset-Seg-Class}.
+
+\begin{thebibliography}{12}
+
+\bibitem{cheng2015enhanced}
+J.~Cheng \textit{et al.}, ``Enhanced performance of brain tumor classification via tumor region augmentation and partition,'' \textit{PLoS ONE}, vol.~10, no.~10, p.~e0140381, 2015.
+
+\bibitem{sandler2018mobilenetv2}
+M.~Sandler, A.~Howard, M.~Zhu, A.~Zhmoginov, and L.-C.~Chen, ``MobileNetV2: Inverted residuals and linear bottlenecks,'' in \textit{Proc.\ IEEE/CVF CVPR}, 2018, pp.~4510--4520.
+
+\bibitem{howard2019searching}
+A.~Howard \textit{et al.}, ``Searching for MobileNetV3,'' in \textit{Proc.\ IEEE/CVF ICCV}, 2019, pp.~1314--1324.
+
+\bibitem{tan2019efficientnet}
+M.~Tan and Q.~V.~Le, ``EfficientNet: Rethinking model scaling for convolutional neural networks,'' in \textit{Proc.\ ICML}, 2019, pp.~6105--6114.
+
+\bibitem{liu2022convnet}
+Z.~Liu \textit{et al.}, ``A ConvNet for the 2020s,'' in \textit{Proc.\ IEEE/CVF CVPR}, 2022, pp.~11976--11986.
+
+\bibitem{ronneberger2015unet}
+O.~Ronneberger, P.~Fischer, and T.~Brox, ``U-Net: Convolutional networks for biomedical image segmentation,'' in \textit{Proc.\ MICCAI}, 2015, pp.~234--241.
+
+\bibitem{xie2021segformer}
+E.~Xie \textit{et al.}, ``SegFormer: Simple and efficient design for semantic segmentation with Transformers,'' in \textit{Adv.\ Neural Inf.\ Process.\ Syst.\ (NeurIPS)}, vol.~34, 2021, pp.~12077--12090.
+
+\bibitem{swati2019brain}
+Z.~N.~K.~Swati \textit{et al.}, ``Brain tumor classification for MR images using transfer learning and fine-tuning,'' \textit{Comput.\ Med.\ Imaging Graph.}, vol.~75, pp.~34--46, 2019.
+
+\bibitem{diaz2021deep}
+F.~J.~Díaz-Pernas \textit{et al.}, ``A deep learning approach for brain tumor classification and segmentation using a multiscale convolutional neural network,'' \textit{Healthcare}, vol.~9, no.~2, p.~153, 2021.
+
+\bibitem{he2016deep}
+K.~He, X.~Zhang, S.~Ren, and J.~Sun, ``Deep residual learning for image recognition,'' in \textit{Proc.\ IEEE CVPR}, 2016, pp.~770--778.
+
+\bibitem{dietterich2000ensemble}
+T.~G.~Dietterich, ``Ensemble methods in machine learning,'' in \textit{Multiple Classifier Systems (MCS)}, LNCS 1857, 2000, pp.~1--15.
+
+\bibitem{mcnemar1947note}
+Q.~McNemar, ``Note on the sampling error of the difference between correlated proportions or percentages,'' \textit{Psychometrika}, vol.~12, no.~2, pp.~153--157, 1947.
+
+\end{thebibliography}
+
+\end{document}
