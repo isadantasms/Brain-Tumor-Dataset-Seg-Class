@@ -93,12 +93,14 @@ Brain-Tumor-Dataset-Seg-Class/
 │   └── P3_Classificacao_Guiada_ConvNeXt_Atto.ipynb    # Etapa 3 executada + Auditoria por classe e por imagem
 ├── results/
 │   ├── auditoria_feedback_p3.txt                      # Relatório completo por classe e lista nominal P1 -> P3
+│   ├── masks_p2/
+│   │   └── mascaras_previstas_teste_p2.zip            # 987 máscaras previstas do teste da Etapa 2 (329 × 3 seeds)
 │   ├── spreadsheets/
 │   │   ├── P1_classificacao.xlsx                      # Resultados por semente + Média/DP da Etapa 1
 │   │   ├── P2_segmentacao.xlsx                        # Resultados Dice/IoU totais e por classe da Etapa 2
 │   │   ├── P3_guiada.xlsx                             # Resultados P3 Padrão, Controle GT, Soft-ROI e McNemar
 │   │   └── P4_por_imagem.xlsx                         # 987 registros pareados no teste (329 imgs × 3 seeds)
-│   └── figures/                                       # Todas as figuras em 300 DPI de P1, P2 e P3
+│   └── figures/                                       # Todas as figuras em 300 DPI de P1, P2 e P3 (3 seeds)
 └── docs/
     ├── reorganizar_drive_colab.py                     # Utilitário de organização da estrutura no Google Drive
     └── notion_template.md                             # Resumo executivo e Lab Log do projeto

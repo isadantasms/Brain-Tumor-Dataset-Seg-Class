@@ -58,3 +58,7 @@ ENV/
 Thumbs.db
 .vscode/
 .idea/
+
+# Exceção: pacote leve (448 KB) com as 987 máscaras previstas do conjunto de teste da Etapa 2 (3 seeds)
+!results/masks_p2/
+!results/masks_p2/mascaras_previstas_teste_p2.zip
