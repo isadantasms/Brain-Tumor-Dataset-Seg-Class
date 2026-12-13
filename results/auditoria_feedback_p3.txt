@@ -1,0 +1,239 @@
+===============================================================================================
+1. COMPARAÇÃO DETALHADA POR CLASSE (ETAPA 1: IMAGEM INTEIRA vs. ETAPA 3: RECORTE GUIADO +15%)
+===============================================================================================
+
+--- SEMENTE 42 (Conjunto de Teste Independente, N = 329) ---
+Classe            | Sup |  P1 Prec   P1 Rev    P1 F1 |  P3 Prec   P3 Rev    P3 F1 |    ΔPrec     ΔRev      ΔF1
+-----------------------------------------------------------------------------------------------
+Glioma            |  83 |   0.9080   0.9518   0.9294 |   0.7326   0.7590   0.7456 |  -0.1755  -0.1928  -0.1838
+Meningioma        | 107 |   0.9619   0.9439   0.9528 |   0.8393   0.8785   0.8584 |  -0.1226  -0.0654  -0.0944
+Pituitary tumor   | 139 |   0.9927   0.9784   0.9855 |   0.9313   0.8777   0.9037 |  -0.0614  -0.1007  -0.0818
+
+  Matriz de Confusão Pareada (Seed 42) — Linhas=Real, Colunas=[Glioma, Meningioma, Pituitary]:
+    Glioma            -> P1: [79, 4, 0]         | P3 (Guiada): [63, 12, 8]       
+    Meningioma        -> P1: [5, 101, 1]        | P3 (Guiada): [12, 94, 1]       
+    Pituitary tumor   -> P1: [3, 0, 136]        | P3 (Guiada): [11, 6, 122]      
+
+--- SEMENTE 123 (Conjunto de Teste Independente, N = 329) ---
+Classe            | Sup |  P1 Prec   P1 Rev    P1 F1 |  P3 Prec   P3 Rev    P3 F1 |    ΔPrec     ΔRev      ΔF1
+-----------------------------------------------------------------------------------------------
+Glioma            |  83 |   0.8941   0.9157   0.9048 |   0.7021   0.7952   0.7458 |  -0.1920  -0.1205  -0.1590
+Meningioma        | 107 |   0.9352   0.9439   0.9395 |   0.8679   0.8598   0.8638 |  -0.0673  -0.0841  -0.0757
+Pituitary tumor   | 139 |   0.9779   0.9568   0.9673 |   0.9225   0.8561   0.8881 |  -0.0555  -0.1007  -0.0792
+
+  Matriz de Confusão Pareada (Seed 123) — Linhas=Real, Colunas=[Glioma, Meningioma, Pituitary]:
+    Glioma            -> P1: [76, 5, 2]         | P3 (Guiada): [66, 9, 8]        
+    Meningioma        -> P1: [5, 101, 1]        | P3 (Guiada): [13, 92, 2]       
+    Pituitary tumor   -> P1: [4, 2, 133]        | P3 (Guiada): [15, 5, 119]      
+
+--- SEMENTE 2024 (Conjunto de Teste Independente, N = 329) ---
+Classe            | Sup |  P1 Prec   P1 Rev    P1 F1 |  P3 Prec   P3 Rev    P3 F1 |    ΔPrec     ΔRev      ΔF1
+-----------------------------------------------------------------------------------------------
+Glioma            |  83 |   0.8764   0.9398   0.9070 |   0.6180   0.6627   0.6395 |  -0.2584  -0.2771  -0.2674
+Meningioma        | 107 |   0.9524   0.9346   0.9434 |   0.7963   0.8037   0.8000 |  -0.1561  -0.1308  -0.1434
+Pituitary tumor   | 139 |   0.9926   0.9640   0.9781 |   0.9091   0.8633   0.8856 |  -0.0835  -0.1007  -0.0925
+
+  Matriz de Confusão Pareada (Seed 2024) — Linhas=Real, Colunas=[Glioma, Meningioma, Pituitary]:
+    Glioma            -> P1: [78, 4, 1]         | P3 (Guiada): [55, 17, 11]      
+    Meningioma        -> P1: [7, 100, 0]        | P3 (Guiada): [20, 86, 1]       
+    Pituitary tumor   -> P1: [4, 1, 134]        | P3 (Guiada): [14, 5, 120]      
+
+===============================================================================================
+RESUMO POR CLASSE NAS 3 SEMENTES (MÉDIA ± DESVIO PADRÃO)
+===============================================================================================
+[Glioma] (Suporte Teste = 83)
+  P1 (Imagem Inteira) : Prec=0.8929±0.0159 | Rev=0.9357±0.0184 | F1=0.9137±0.0136
+  P3 (Recorte +15%)   : Prec=0.6842±0.0594 | Rev=0.7390±0.0685 | F1=0.7103±0.0613
+  Diferença (P3 - P1) : ΔRev=-0.1968±0.0784 | ΔF1=-0.2034±0.0568
+[Meningioma] (Suporte Teste = 107)
+  P1 (Imagem Inteira) : Prec=0.9498±0.0135 | Rev=0.9408±0.0054 | F1=0.9453±0.0068
+  P3 (Recorte +15%)   : Prec=0.8345±0.0361 | Rev=0.8474±0.0389 | F1=0.8408±0.0354
+  Diferença (P3 - P1) : ΔRev=-0.0935±0.0337 | ΔF1=-0.1045±0.0350
+[Pituitary tumor] (Suporte Teste = 139)
+  P1 (Imagem Inteira) : Prec=0.9877±0.0085 | Rev=0.9664±0.0110 | F1=0.9770±0.0092
+  P3 (Recorte +15%)   : Prec=0.9210±0.0112 | Rev=0.8657±0.0110 | F1=0.8925±0.0098
+  Diferença (P3 - P1) : ΔRev=-0.1007±0.0000 | ΔF1=-0.0845±0.0070
+
+===============================================================================================
+2. RASTREAMENTO COMPLETO DE MUDANÇAS DE DECISÃO POR IMAGEM (P1 vs. P3)
+===============================================================================================
+
+>>> SEMENTE 42: Total de mudanças de classe prevista = 51/329 imagens
+    - Erros corrigidos pela P3 (erro -> acerto, McNemar c) :  6 casos (Dice médio = 0.6135)
+    - Novos erros na P3 (acerto -> erro, McNemar b)        : 43 casos (Dice médio = 0.7571; 23/43 com Dice >= 0.80!)
+    - Mudou entre duas classes incorretas (erro -> erro)   :  2 casos
+
+  [A] LISTA COMPLETA — ERROS CORRIGIDOS PELA SEGMENTAÇÃO (erro -> acerto) — Seed 42:
+      * Glioma/enh_2002.png          | Real: Glioma          | P1: Meningioma      -> P3: Glioma          | Dice=0.6426 | Área ROI=  2.4%
+      * Glioma/enh_2169.png          | Real: Glioma          | P1: Meningioma      -> P3: Glioma          | Dice=0.6904 | Área ROI=  2.3%
+      * Meningioma/enh_51.png        | Real: Meningioma      | P1: Glioma          -> P3: Meningioma      | Dice=0.8705 | Área ROI=  2.3%
+      * Meningioma/enh_708.png       | Real: Meningioma      | P1: Pituitary tumor -> P3: Meningioma      | Dice=0.8580 | Área ROI=  5.0%
+      * Meningioma/enh_86.png        | Real: Meningioma      | P1: Glioma          -> P3: Meningioma      | Dice=0.0000 | Área ROI= 19.1%
+      * Pituitary tumor/enh_1704.png | Real: Pituitary tumor | P1: Glioma          -> P3: Pituitary tumor | Dice=0.6195 | Área ROI=  2.2%
+
+  [B] LISTA COMPLETA — NOVOS ERROS INTRODUZIDOS NO RECORTE (acerto -> erro) — Seed 42:
+      * Glioma/enh_2334.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.0000 | Baixo Dice (falha seg.)
+      * Glioma/enh_2178.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.2683 | Baixo Dice (falha seg.)
+      * Glioma/enh_1941.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.3406 | Baixo Dice (falha seg.)
+      * Glioma/enh_2198.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.4752 | Baixo Dice (falha seg.)
+      * Glioma/enh_1899.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.5649 | Baixo Dice (falha seg.)
+      * Glioma/enh_2269.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.6205 | Baixo Dice (falha seg.)
+      * Glioma/enh_2134.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.6728 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2067.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.7086 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_1849.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.7348 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2047.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.7707 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_1971.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.7809 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_1855.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.8848 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_1884.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.8945 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2236.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.9051 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2099.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.9118 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2235.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.9270 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2378.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.9420 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2211.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.9424 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_257.png       | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.6580 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_563.png       | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.6646 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_31.png        | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.6854 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_30.png        | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.7080 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_144.png       | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.8199 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_410.png       | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.8325 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_80.png        | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.8346 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_395.png       | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.8543 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_43.png        | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.8945 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_46.png        | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.9520 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1088.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Meningioma      | Dice=0.3822 | Baixo Dice (falha seg.)
+      * Pituitary tumor/enh_713.png  | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Meningioma      | Dice=0.6815 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1709.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Meningioma      | Dice=0.6940 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1373.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.7316 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1730.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.7782 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_710.png  | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Meningioma      | Dice=0.8332 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1735.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Meningioma      | Dice=0.8346 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1762.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.8770 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1468.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.8773 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1734.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.8778 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1157.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.9165 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_924.png  | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.9234 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1046.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.9525 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1101.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.9726 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1557.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.9754 | Perda contexto anatômico (Dice alto)
+
+>>> SEMENTE 123: Total de mudanças de classe prevista = 48/329 imagens
+    - Erros corrigidos pela P3 (erro -> acerto, McNemar c) :  7 casos (Dice médio = 0.6830)
+    - Novos erros na P3 (acerto -> erro, McNemar b)        : 40 casos (Dice médio = 0.8010; 25/40 com Dice >= 0.80!)
+    - Mudou entre duas classes incorretas (erro -> erro)   :  1 casos
+
+  [A] LISTA COMPLETA — ERROS CORRIGIDOS PELA SEGMENTAÇÃO (erro -> acerto) — Seed 123:
+      * Glioma/enh_2012.png          | Real: Glioma          | P1: Meningioma      -> P3: Glioma          | Dice=0.5775 | Área ROI=  4.1%
+      * Glioma/enh_2030.png          | Real: Glioma          | P1: Pituitary tumor -> P3: Glioma          | Dice=0.8846 | Área ROI= 10.5%
+      * Glioma/enh_2169.png          | Real: Glioma          | P1: Meningioma      -> P3: Glioma          | Dice=0.6457 | Área ROI=  2.7%
+      * Glioma/enh_2300.png          | Real: Glioma          | P1: Pituitary tumor -> P3: Glioma          | Dice=0.9622 | Área ROI=  4.3%
+      * Meningioma/enh_404.png       | Real: Meningioma      | P1: Glioma          -> P3: Meningioma      | Dice=0.0000 | Área ROI=  2.2%
+      * Meningioma/enh_51.png        | Real: Meningioma      | P1: Glioma          -> P3: Meningioma      | Dice=0.8841 | Área ROI=  2.2%
+      * Meningioma/enh_708.png       | Real: Meningioma      | P1: Pituitary tumor -> P3: Meningioma      | Dice=0.8268 | Área ROI=  4.0%
+
+  [B] LISTA COMPLETA — NOVOS ERROS INTRODUZIDOS NO RECORTE (acerto -> erro) — Seed 123:
+      * Glioma/enh_2178.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.3487 | Baixo Dice (falha seg.)
+      * Glioma/enh_2134.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.4415 | Baixo Dice (falha seg.)
+      * Glioma/enh_1899.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.6156 | Baixo Dice (falha seg.)
+      * Glioma/enh_2042.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.7696 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2047.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.7794 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_1971.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.8409 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_1976.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.8567 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2230.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.8666 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2315.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.8858 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2314.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.9144 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2084.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.9157 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2245.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.9375 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2308.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.9394 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2211.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.9485 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_55.png        | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.5575 | Baixo Dice (falha seg.)
+      * Meningioma/enh_65.png        | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.6109 | Baixo Dice (falha seg.)
+      * Meningioma/enh_31.png        | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.6496 | Baixo Dice (falha seg.)
+      * Meningioma/enh_563.png       | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.6598 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_410.png       | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.7043 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_30.png        | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.7346 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_87.png        | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.8044 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_8.png         | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.8061 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_144.png       | Real: Meningioma      | P1: Meningioma      -> P3: Pituitary tumor | Dice=0.8269 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_43.png        | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.8879 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_395.png       | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.9177 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_576.png       | Real: Meningioma      | P1: Meningioma      -> P3: Pituitary tumor | Dice=0.9216 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1793.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.6014 | Baixo Dice (falha seg.)
+      * Pituitary tumor/enh_1709.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Meningioma      | Dice=0.6856 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1468.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.7837 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1804.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.7897 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1730.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.8166 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1373.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.8665 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1818.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.8763 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1145.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.8813 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1762.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Meningioma      | Dice=0.8892 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1734.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.8902 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_924.png  | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.9348 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1157.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.9501 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1046.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.9572 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1557.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.9757 | Perda contexto anatômico (Dice alto)
+
+>>> SEMENTE 2024: Total de mudanças de classe prevista = 59/329 imagens
+    - Erros corrigidos pela P3 (erro -> acerto, McNemar c) :  3 casos (Dice médio = 0.7707)
+    - Novos erros na P3 (acerto -> erro, McNemar b)        : 54 casos (Dice médio = 0.8098; 35/54 com Dice >= 0.80!)
+    - Mudou entre duas classes incorretas (erro -> erro)   :  2 casos
+
+  [A] LISTA COMPLETA — ERROS CORRIGIDOS PELA SEGMENTAÇÃO (erro -> acerto) — Seed 2024:
+      * Glioma/enh_2002.png          | Real: Glioma          | P1: Meningioma      -> P3: Glioma          | Dice=0.8606 | Área ROI=  5.9%
+      * Meningioma/enh_55.png        | Real: Meningioma      | P1: Glioma          -> P3: Meningioma      | Dice=0.6217 | Área ROI=  2.8%
+      * Pituitary tumor/enh_1757.png | Real: Pituitary tumor | P1: Glioma          -> P3: Pituitary tumor | Dice=0.8299 | Área ROI=  8.4%
+
+  [B] LISTA COMPLETA — NOVOS ERROS INTRODUZIDOS NO RECORTE (acerto -> erro) — Seed 2024:
+      * Glioma/enh_2334.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.0000 | Baixo Dice (falha seg.)
+      * Glioma/enh_1899.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.5257 | Baixo Dice (falha seg.)
+      * Glioma/enh_1941.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.6147 | Baixo Dice (falha seg.)
+      * Glioma/enh_1849.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.6455 | Baixo Dice (falha seg.)
+      * Glioma/enh_2198.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.6602 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_1862.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.7112 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2042.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.7442 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2047.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.7500 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_1976.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.8484 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_1854.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.8509 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2139.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.8594 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2084.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.8723 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2176.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.8961 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2099.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.9019 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2230.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.9026 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_1962.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.9058 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2103.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.9066 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2314.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.9099 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2007.png          | Real: Glioma          | P1: Glioma          -> P3: Meningioma      | Dice=0.9168 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2245.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.9246 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2378.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.9459 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2211.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.9477 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2336.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.9480 | Perda contexto anatômico (Dice alto)
+      * Glioma/enh_2308.png          | Real: Glioma          | P1: Glioma          -> P3: Pituitary tumor | Dice=0.9493 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_501.png       | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.4577 | Baixo Dice (falha seg.)
+      * Meningioma/enh_563.png       | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.6622 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_257.png       | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.6706 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_31.png        | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.6891 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_495.png       | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.7459 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_30.png        | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.7603 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_105.png       | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.7922 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_87.png        | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.8048 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_256.png       | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.8161 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_296.png       | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.8563 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_669.png       | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.8691 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_410.png       | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.8748 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_144.png       | Real: Meningioma      | P1: Meningioma      -> P3: Pituitary tumor | Dice=0.8928 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_395.png       | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.9130 | Perda contexto anatômico (Dice alto)
+      * Meningioma/enh_507.png       | Real: Meningioma      | P1: Meningioma      -> P3: Glioma          | Dice=0.9214 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_713.png  | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.7228 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1434.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Meningioma      | Dice=0.7335 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1730.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Meningioma      | Dice=0.7657 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1804.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.7741 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1087.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.8018 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1468.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.8340 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1373.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.8587 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1734.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.8902 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_968.png  | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.8999 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1762.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.9019 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1490.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.9022 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_924.png  | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.9197 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1157.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.9325 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1046.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.9532 | Perda contexto anatômico (Dice alto)
+      * Pituitary tumor/enh_1557.png | Real: Pituitary tumor | P1: Pituitary tumor -> P3: Glioma          | Dice=0.9760 | Perda contexto anatômico (Dice alto)
