@@ -102,6 +102,17 @@ Brain-Tumor-Dataset-Seg-Class/
 │   │   └── P4_por_imagem.xlsx                         # 987 registros pareados no teste (329 imgs × 3 seeds)
 │   └── figures/                                       # Todas as figuras em 300 DPI de P1, P2 e P3 (3 seeds)
 └── docs/
+    ├── artigo_ieee/
+    │   ├── main.tex                                   # Manuscrito IEEE Conference (4 páginas, Overleaf)
+    │   └── grade_4x4_exemplos_p1_p3.png               # Figura 2 do artigo (300 DPI)
     ├── reorganizar_drive_colab.py                     # Utilitário de organização da estrutura no Google Drive
     └── notion_template.md                             # Resumo executivo e Lab Log do projeto
 ```
+
+---
+
+## ▶️ Como Reproduzir no Google Colab
+
+1. **Ambiente:** Abra os notebooks da pasta `notebooks/` no Google Colab com acelerador **GPU NVIDIA T4** e instale as dependências listadas em [`requirements.txt`](requirements.txt).
+2. **Estrutura no Google Drive:** Monte o Drive (`/content/drive/MyDrive/Brain_Tumor_Project`) contendo `00_Dataset_e_Splits/DATASET/` (os 2.192 pares imagem/máscara do *Brain Tumor Dataset*) e o arquivo fixo [`data/splits.csv`](data/splits.csv). Os pesos treinados (`.pth`) e pacotes de recortes pesados são mantidos no Drive e ignorados pelo `.gitignore` deste repositório.
+3. **Ordem de execução:** Execute sequencialmente `P1_Classificacao_ConvNeXt_Atto.ipynb` → `P2_Segmentacao_SegFormer.ipynb` → `P3_Classificacao_Guiada_ConvNeXt_Atto.ipynb`. Todas as saídas, planilhas (`P1`–`P4`), máscaras previstas do teste (`mascaras_previstas_teste_p2.zip`) e figuras em 300 DPI já estão versionados em `results/`.
